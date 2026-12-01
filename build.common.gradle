@@ -2,9 +2,7 @@ apply plugin: "java"
 apply plugin: "java-gradle-plugin"
 apply plugin: "maven-publish"
 
-def pluginId = project.ext.get("pluginId")
-group = "dev.tocraft"
-version = "1.5.10.1"
+version = "1.5.10.2"
 
 configurations {
     compileAndTest
@@ -79,44 +77,41 @@ java {
     }
 }
 
-ext.isReleaseVersion = !version.endsWith("SNAPSHOT")
+ext.isReleaseVersion = !project.version.endsWith("SNAPSHOT")
 
 publishing {
-    publications {
-        pluginMaven(MavenPublication) {
-            configureEach {
-                groupId = group
-                artifactId = pluginId
+    publications.withType(MavenPublication).configureEach {
+        groupId = project.group
+        artifactId = project.ext.get("pluginId")
+        version = project.version
 
-                pom {
-                    name.set("PreProcessor")
-                    description.set("Comment PreProcessor for Java.")
-                    url.set("https://github.com/plumguardian/PreProcessor")
+        pom {
+            name.set("PreProcessor")
+            description.set("Comment PreProcessor for Java.")
+            url.set("https://github.com/plumguardian/PreProcessor")
 
-                    licenses {
-                        license {
-                            name.set("CC BY-NC-SA 4.0")
-                            url.set("https://raw.githubusercontent.com/plumguardian/PreProcessor/main/LICENSE.TXT")
-                        }
-                    }
-
-                    scm {
-                        connection.set("git:https://github.com/plumguardian/PreProcessor.git")
-                        developerConnection.set("git:https://github.com/plumguardian/PreProcessor.git")
-                        url.set("https://github.com/plumguardian/PreProcessor")
-                    }
-
-                    developers {
-                        developer {
-                            id = "plumguardian"
-                            name = "PlumGuardian"
-                            url = "https://github.com/plumguardian"
-                        }
-                    }
-
-                    properties.put("maven.compiler.release", "25")
+            licenses {
+                license {
+                    name.set("CC BY-NC-SA 4.0")
+                    url.set("https://raw.githubusercontent.com/plumguardian/PreProcessor/main/LICENSE.TXT")
                 }
             }
+
+            scm {
+                connection.set("git:https://github.com/plumguardian/PreProcessor.git")
+                developerConnection.set("git:https://github.com/plumguardian/PreProcessor.git")
+                url.set("https://github.com/plumguardian/PreProcessor")
+            }
+
+            developers {
+                developer {
+                    id = "plumguardian"
+                    name = "PlumGuardian"
+                    url = "https://github.com/plumguardian"
+                }
+            }
+
+            properties.put("maven.compiler.release", "25")
         }
     }
 }

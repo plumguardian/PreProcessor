@@ -1,5 +1,6 @@
 def pluginId = "preprocessor"
 project.ext.set("pluginId", pluginId)
+group = "dev.tocraft"
 apply from: rootProject.file("build.common.gradle")
 
 gradlePlugin {

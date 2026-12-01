@@ -7,6 +7,8 @@ import com.android.build.api.variant.ApplicationAndroidComponentsExtension;
 
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
+import org.gradle.api.plugins.ExtraPropertiesExtension;
+import org.gradle.api.provider.Provider;
 import org.gradle.api.tasks.TaskProvider;
 import org.gradle.api.tasks.compile.JavaCompile;
 import org.jetbrains.annotations.NotNull;
@@ -16,18 +18,52 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import dev.tocraft.gradle.preprocess.data.PreprocessExtension;
-import dev.tocraft.gradle.preprocess.tasks.PreProcessTask;
 import dev.tocraft.gradle.preprocess.tasks.ApplyPreProcessTask;
+import dev.tocraft.gradle.preprocess.tasks.PreProcessTask;
+import dev.tocraft.gradle.preprocess.tasks.PrintPreProcessorProjectsTask;
 
 /**
  * Main class for the PreProcessor-Plugin
  */
 @SuppressWarnings({"unused"})
 public class AndroidPreProcessorPlugin implements Plugin<Project> {
+    private static final String TASK_MARKER =
+            "dev.tocraft.preprocessor.printTask.registered";
+
     @Override
     public void apply(@NotNull Project project) {
+        Project root = project.getRootProject();
+
+        ExtraPropertiesExtension extras =
+                root.getExtensions().getExtraProperties();
+
+        synchronized (extras) {
+            if (extras.has(TASK_MARKER)) {
+                return;
+            }
+
+            Provider<List<String>> pathsProvider = root.provider(() ->
+                    root.getAllprojects()
+                            .stream()
+                            .filter(p -> p.getPlugins().hasPlugin(
+                                    "dev.tocraft.preprocessor.android"
+                            ))
+                            .map(Project::getPath)
+                            .collect(Collectors.toList())
+            );
+
+            root.getTasks().register(
+                    "printPreProcessorProjects",
+                    PrintPreProcessorProjectsTask.class,
+                    task -> task.getProjectPaths().set(pathsProvider)
+            );
+
+            extras.set(TASK_MARKER, true);
+        }
+
         PreprocessExtension ext =
                 project.getExtensions().create(
                         "preprocess",

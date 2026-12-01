@@ -1,5 +1,6 @@
-def pluginId = "preprocessor.android"
+def pluginId = "android"
 project.ext.set("pluginId", pluginId)
+group = "dev.tocraft.preprocessor"
 apply from: rootProject.file("build.common.gradle")
 
 dependencies {
