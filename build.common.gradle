@@ -2,7 +2,7 @@ apply plugin: "java"
 apply plugin: "java-gradle-plugin"
 apply plugin: "maven-publish"
 
-version = "1.5.10.2"
+version = "1.5.11.0"
 
 configurations {
     compileAndTest
