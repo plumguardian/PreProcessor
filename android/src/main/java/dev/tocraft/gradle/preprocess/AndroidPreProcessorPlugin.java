@@ -82,6 +82,7 @@ public class AndroidPreProcessorPlugin implements Plugin<Project> {
                     String capitalizedVariantName = Character.toUpperCase(variantName.charAt(0))
                             + variantName.substring(1);
                     String flavorName = variant.getFlavorName();
+                    String buildType = variant.getBuildType();
 
                     TaskProvider<PreProcessTask> preprocessSources =
                             project.getTasks().register(
@@ -103,6 +104,7 @@ public class AndroidPreProcessorPlugin implements Plugin<Project> {
                                             Map<String, Object> vars = new HashMap<>(ext.vars);
                                             vars.put("variant", variantName);
                                             vars.put("flavor", flavorName);
+                                            vars.put("type", buildType);
                                             return vars;
                                         }));
                                         task.getRemap().convention(ext.remapper);

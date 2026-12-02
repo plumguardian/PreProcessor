@@ -249,6 +249,63 @@ class AndroidPreProcessorPluginFunctionalTest {
         assertFalse(Files.exists(getGeneratedPath(testJsonFile)));
     }
 
+    @Test
+    void testApplyWithVariant() throws IOException {
+        writeString(getTestJavaFile(),
+                """
+                package test;
+                class Test {
+                    public void main(String... args) {
+                        //#if type == debug
+                        //$$ System.out.println("Debug");
+                        //#else
+                        System.out.println("Release");
+                        //#endif
+
+                        //#if type != debug
+                        System.out.println("Release.");
+                        //#else
+                        //$$ System.out.println("Debug");
+                        //#endif
+                    }
+                }
+                """
+        );
+
+        GradleRunner runner = setupGradle();
+
+        // Run the java build
+        runner.withArguments("applyPreprocessDebugSources", "preprocessReleaseSources");
+        BuildResult javaResult = runner.build();
+
+        // Verify the result
+        for (BuildTask task : javaResult.getTasks()) {
+            assertEquals(TaskOutcome.SUCCESS, task.getOutcome());
+        }
+
+        assertFileEquals(
+                """
+                package test;
+                class Test {
+                    public void main(String... args) {
+                        //#if type == debug
+                        System.out.println("Debug");
+                        //#else
+                        //$$ System.out.println("Release");
+                        //#endif
+
+                        //#if type != debug
+                        //$$ System.out.println("Release.");
+                        //#else
+                        System.out.println("Debug");
+                        //#endif
+                    }
+                }
+                """,
+                getTestJavaFile()
+        );
+    }
+
     private void writeString(@NotNull File file, String string) throws IOException {
         //noinspection ResultOfMethodCallIgnored
         file.getParentFile().mkdirs();
