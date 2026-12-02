@@ -1,4 +1,4 @@
-![JitPack Version](https://img.shields.io/jitpack/version/com.github.plumguardian/PreProcessor?style=flat-square)
+[![](https://jitpack.io/v/plumguardian/preprocessor.svg)](https://jitpack.io/#plumguardian/preprocessor)
 
 **This project is a modified fork of [ToCraft/PreProcessor](https://github.com/ToCraft/PreProcessor)**
 
