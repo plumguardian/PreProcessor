@@ -5,7 +5,6 @@ import org.gradle.api.file.ConfigurableFileCollection;
 import org.gradle.api.file.DirectoryProperty;
 import org.gradle.api.file.FileCollection;
 import org.gradle.api.model.ObjectFactory;
-import org.gradle.api.provider.ListProperty;
 import org.gradle.api.provider.MapProperty;
 import org.gradle.api.provider.Property;
 import org.gradle.api.provider.Provider;
@@ -44,7 +43,7 @@ public class ApplyPreProcessTask extends DefaultTask {
     private final MapProperty<String, Object> vars;
     private final MapProperty<String, String> remap;
     private final MapProperty<String, Keywords> keywords;
-    private final ListProperty<File> targets;
+    private final ConfigurableFileCollection targets;
     private final ConfigurableFileCollection comingFiles;
     private final DirectoryProperty projectDirectory;
     private final SetProperty<String> fileExtension;
@@ -56,7 +55,7 @@ public class ApplyPreProcessTask extends DefaultTask {
     public ApplyPreProcessTask(@NotNull ObjectFactory factory) {
         this.removeComments = factory.property(Boolean.class).convention(false);
 
-        this.targets = factory.listProperty(File.class);
+        this.targets = factory.fileCollection();
 
         this.vars = factory.mapProperty(String.class, Object.class);
         this.remap = factory.mapProperty(String.class, String.class);
@@ -67,6 +66,10 @@ public class ApplyPreProcessTask extends DefaultTask {
         this.projectDirectory = factory.directoryProperty();
 
         this.fileExtension = factory.setProperty(String.class);
+
+        // TODO: should I remove?
+        getOutputs().upToDateWhen(_ -> false);
+        getOutputs().cacheIf(_ -> false);
     }
 
     /**
@@ -75,7 +78,7 @@ public class ApplyPreProcessTask extends DefaultTask {
     public void applyFrom(@NotNull TaskProvider<PreProcessTask> preProcessTask) {
         this.removeComments.convention(preProcessTask.flatMap(PreProcessTask::getRemoveComments));
 
-        this.targets.convention(preProcessTask.flatMap(PreProcessTask::getTargets));
+        this.targets.from(preProcessTask.map(PreProcessTask::getTargets));
 
         this.vars.convention(preProcessTask.flatMap(PreProcessTask::getVars));
         this.remap.convention(preProcessTask.flatMap(PreProcessTask::getRemap));
@@ -100,7 +103,7 @@ public class ApplyPreProcessTask extends DefaultTask {
     @SkipWhenEmpty
     @InputFiles
     @PathSensitive(PathSensitivity.ABSOLUTE)
-    public ListProperty<File> getTargets() {
+    public ConfigurableFileCollection getTargets() {
         return targets;
     }
 
@@ -170,16 +173,19 @@ public class ApplyPreProcessTask extends DefaultTask {
         );
         ReMapper reMapper = new ReMapper(remap.get());
 
+        Path projectPath = projectDirectory.get().getAsFile()
+                .toPath().toAbsolutePath().normalize();
+
         Set<String> extensions = fileExtension.get().stream()
                 .map(ext -> ext.toLowerCase(Locale.ROOT))
                 .collect(Collectors.toSet());
 
         // place file in their original source folder
-        for (File srcFolder : targets.get()) {
-            Path outBasePath = srcFolder.isAbsolute()
+        for (File srcFolder : targets.getFiles()) {
+            Path outBasePath = (srcFolder.isAbsolute()
                     ? srcFolder.toPath()
-                    : projectDirectory.get().getAsFile().toPath()
-                    .resolve(srcFolder.toPath())
+                    : projectPath.resolve(srcFolder.toPath()))
+                    .toAbsolutePath()
                     .normalize();
 
             if (!Files.isDirectory(outBasePath)) {

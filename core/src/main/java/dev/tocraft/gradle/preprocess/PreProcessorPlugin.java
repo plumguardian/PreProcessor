@@ -10,8 +10,6 @@ import org.gradle.api.tasks.compile.JavaCompile;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile;
 
-import java.util.List;
-
 import dev.tocraft.gradle.preprocess.data.PreprocessExtension;
 import dev.tocraft.gradle.preprocess.tasks.ApplyPreProcessTask;
 
@@ -33,9 +31,9 @@ public class PreProcessorPlugin implements Plugin<Project> {
                         "preprocessSources",
                         ApplyPreProcessTask.class,
                         task -> {
-                            task.getTargets().set(List.of(
+                            task.getTargets().from(
                                     project.file("src")
-                            ));
+                            );
                             task.getProjectDirectory().set(
                                     project.getLayout().getProjectDirectory()
                             );

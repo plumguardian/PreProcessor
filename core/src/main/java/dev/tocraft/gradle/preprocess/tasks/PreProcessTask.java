@@ -1,10 +1,10 @@
 package dev.tocraft.gradle.preprocess.tasks;
 
 import org.gradle.api.DefaultTask;
+import org.gradle.api.file.ConfigurableFileCollection;
 import org.gradle.api.file.DirectoryProperty;
 import org.gradle.api.file.FileSystemOperations;
 import org.gradle.api.model.ObjectFactory;
-import org.gradle.api.provider.ListProperty;
 import org.gradle.api.provider.MapProperty;
 import org.gradle.api.provider.Property;
 import org.gradle.api.provider.Provider;
@@ -40,7 +40,7 @@ public class PreProcessTask extends DefaultTask {
     private final MapProperty<String, Object> vars;
     private final MapProperty<String, String> remap;
     private final MapProperty<String, Keywords> keywords;
-    private final ListProperty<File> targets;
+    private final ConfigurableFileCollection targets;
     private final DirectoryProperty output;
     private final DirectoryProperty projectDirectory;
     private final FileSystemOperations fileSystemOperations;
@@ -53,7 +53,7 @@ public class PreProcessTask extends DefaultTask {
     public PreProcessTask(@NotNull ObjectFactory factory, @NotNull FileSystemOperations fileSystemOperations) {
         this.removeComments = factory.property(Boolean.class).convention(false);
 
-        this.targets = factory.listProperty(File.class);
+        this.targets = factory.fileCollection();
 
         this.vars = factory.mapProperty(String.class, Object.class);
         this.remap = factory.mapProperty(String.class, String.class);
@@ -80,7 +80,7 @@ public class PreProcessTask extends DefaultTask {
      */
     @InputFiles
     @PathSensitive(PathSensitivity.ABSOLUTE)
-    public ListProperty<File> getTargets() {
+    public ConfigurableFileCollection getTargets() {
         return targets;
     }
 
@@ -157,7 +157,7 @@ public class PreProcessTask extends DefaultTask {
                 .collect(Collectors.toSet());
 
         // place file in their original source folder
-        for (File srcFolder : targets.get()) {
+        for (File srcFolder : targets.getFiles()) {
             Path inBasePath = (srcFolder.isAbsolute()
                     ? srcFolder.toPath()
                     : projectPath.resolve(srcFolder.toPath()))

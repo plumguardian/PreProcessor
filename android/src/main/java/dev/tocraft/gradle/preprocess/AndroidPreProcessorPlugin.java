@@ -88,9 +88,14 @@ public class AndroidPreProcessorPlugin implements Plugin<Project> {
                                     "preprocess" + capitalizedVariantName + "Sources",
                                     PreProcessTask.class,
                                     task -> {
-                                        task.getTargets().set(List.of(
-                                                project.file("src")
-                                        ));
+                                        var javaSources = variant.getSources().getJava();
+                                        if (javaSources != null)
+                                            task.getTargets().from(javaSources.getAll());
+
+                                        var kotlinSources = variant.getSources().getKotlin();
+                                        if (kotlinSources != null)
+                                            task.getTargets().from(kotlinSources.getAll());
+
                                         task.getProjectDirectory().set(
                                                 project.getLayout().getProjectDirectory()
                                         );
