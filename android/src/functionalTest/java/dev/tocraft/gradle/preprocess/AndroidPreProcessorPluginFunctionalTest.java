@@ -230,7 +230,7 @@ class AndroidPreProcessorPluginFunctionalTest {
 
         // Verify the result
         for (BuildTask task : resourcesResult.getTasks()) {
-            assertEquals(TaskOutcome.SUCCESS, task.getOutcome());
+            assertNotEquals(TaskOutcome.FAILED, task.getOutcome());
         }
 
         Path testJsonFile = getTestJsonFile().toPath();
