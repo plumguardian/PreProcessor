@@ -1,6 +1,7 @@
 name: Auto assign issue
 
 permissions:
+  contents: none
   issues: write
 
 on:

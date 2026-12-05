@@ -1,6 +1,7 @@
 name: Auto assign PR
 
 permissions:
+  contents: none
   pull-requests: write
 
 on:
