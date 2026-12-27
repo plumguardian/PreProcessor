@@ -69,6 +69,7 @@ class AndroidPreProcessorPluginFunctionalTest {
 
     private @NotNull GradleRunner setupGradle() throws IOException {
         writeString(getSettingsFile(),
+                // language=gradle
                 """
                 pluginManagement {
                     repositories {
@@ -87,6 +88,7 @@ class AndroidPreProcessorPluginFunctionalTest {
                 """);
 
         writeString(getBuildFile(),
+                // language=gradle
                 """
                 plugins {
                     id('com.android.application') version '8.13.2'
@@ -111,6 +113,7 @@ class AndroidPreProcessorPluginFunctionalTest {
                 """);
 
         writeString(getManifestFile(),
+                // language=xml
                 "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" />");
 
         GradleRunner runner = GradleRunner.create();
@@ -123,6 +126,7 @@ class AndroidPreProcessorPluginFunctionalTest {
     @Test
     void testApplyOnJava() throws IOException {
         writeString(getTestJavaFile(),
+                // language=java
                 """
                 package test;
                 class Test {
@@ -149,6 +153,7 @@ class AndroidPreProcessorPluginFunctionalTest {
         }
 
         assertFileEquals(
+                // language=java
                 """
                 package test;
                 class Test {
@@ -168,6 +173,7 @@ class AndroidPreProcessorPluginFunctionalTest {
     @Test
     void testApplyOnKotlin() throws IOException {
         writeString(getTestKotlinFile(),
+                // language=kotlin
                 """
                 class Test {
                     fun main(args : Array<String>) {
@@ -193,6 +199,7 @@ class AndroidPreProcessorPluginFunctionalTest {
         }
 
         assertFileEquals(
+                // language=kotlin
                 """
                 class Test {
                     fun main(args : Array<String>) {
@@ -211,6 +218,7 @@ class AndroidPreProcessorPluginFunctionalTest {
     @Test
     void testApplyOnResources() throws IOException {
         writeString(getTestJsonFile(),
+                // language=json5
                 """
                 {
                     //#if a
@@ -235,6 +243,7 @@ class AndroidPreProcessorPluginFunctionalTest {
 
         Path testJsonFile = getTestJsonFile().toPath();
         assertNotEquals(
+                // language=json5
                 """
                 {
                     //#if a
@@ -252,6 +261,7 @@ class AndroidPreProcessorPluginFunctionalTest {
     @Test
     void testApplyWithVariant() throws IOException {
         writeString(getTestJavaFile(),
+                // language=java
                 """
                 package test;
                 class Test {
@@ -284,6 +294,7 @@ class AndroidPreProcessorPluginFunctionalTest {
         }
 
         assertFileEquals(
+                // language=java
                 """
                 package test;
                 class Test {

@@ -54,6 +54,7 @@ class PreProcessorPluginFunctionalTest {
 
     private @NotNull GradleRunner setupGradle() throws IOException {
         writeString(getSettingsFile(),
+                // language=gradle
                 """
                 pluginManagement {
                     repositories {
@@ -72,6 +73,7 @@ class PreProcessorPluginFunctionalTest {
                 """);
 
         writeString(getBuildFile(),
+                // language=gradle
                 """
                 plugins {
                     id('java')
@@ -94,6 +96,7 @@ class PreProcessorPluginFunctionalTest {
     @Test
     void testApplyOnJava() throws IOException {
         writeString(getTestJavaFile(),
+                // language=java
                 """
                 package test;
                 class Test {
@@ -120,6 +123,7 @@ class PreProcessorPluginFunctionalTest {
         }
 
         assertEquals(
+                // language=java
                 """
                 package test;
                 class Test {
@@ -139,6 +143,7 @@ class PreProcessorPluginFunctionalTest {
     @Test
     void testApplyOnKotlin() throws IOException {
         writeString(getTestKotlinFile(),
+                // language=kotlin
                 """
                 class Test {
                     fun main(args : Array<String>) {
@@ -164,6 +169,7 @@ class PreProcessorPluginFunctionalTest {
         }
 
         assertEquals(
+                // language=kotlin
                 """
                 class Test {
                     fun main(args : Array<String>) {
@@ -182,6 +188,7 @@ class PreProcessorPluginFunctionalTest {
     @Test
     void testApplyOnResources() throws IOException {
         writeString(getTestJsonFile(),
+                // language=json5
                 """
                 {
                     //#if a
@@ -205,6 +212,7 @@ class PreProcessorPluginFunctionalTest {
         }
 
         assertEquals(
+                // language=json5
                 """
                 {
                     //#if a
